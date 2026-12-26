@@ -6,6 +6,9 @@ import identitiesRouter from './routes/identities.js';
 import sessionsRouter from './routes/sessions.js';
 import timelineRouter from './routes/timeline.js';
 import permissionsRouter from './routes/permissions.js';
+import findingsRouter from './routes/findings.js';
+import casesRouter from './routes/cases.js';
+import graphRouter from './routes/graph.js';
 import { loadEnv } from './config/env.js';
 
 export function createApp(configOverrides = {}) {
@@ -36,6 +39,9 @@ export function createApp(configOverrides = {}) {
   app.use('/api/sessions', sessionsRouter);
   app.use('/api/timeline', timelineRouter);
   app.use('/api/permissions', permissionsRouter);
+  app.use('/api/findings', findingsRouter);
+  app.use('/api/cases', casesRouter);
+  app.use('/api/graph', graphRouter);
 
   app.use((req, res) => {
     res.status(404).json({
