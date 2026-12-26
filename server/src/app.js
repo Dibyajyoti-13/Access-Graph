@@ -2,6 +2,10 @@ import express from 'express';
 import healthRouter from './routes/health.js';
 import ingestRouter from './routes/ingest.js';
 import eventsRouter from './routes/events.js';
+import identitiesRouter from './routes/identities.js';
+import sessionsRouter from './routes/sessions.js';
+import timelineRouter from './routes/timeline.js';
+import permissionsRouter from './routes/permissions.js';
 import { loadEnv } from './config/env.js';
 
 export function createApp(configOverrides = {}) {
@@ -28,6 +32,10 @@ export function createApp(configOverrides = {}) {
   app.use('/api/health', healthRouter);
   app.use('/api/ingest', ingestRouter);
   app.use('/api/events', eventsRouter);
+  app.use('/api/identities', identitiesRouter);
+  app.use('/api/sessions', sessionsRouter);
+  app.use('/api/timeline', timelineRouter);
+  app.use('/api/permissions', permissionsRouter);
 
   app.use((req, res) => {
     res.status(404).json({
