@@ -1,0 +1,45 @@
+{
+  "source": "sample-json-upload",
+  "fileName": "events.sample.json",
+  "isSynthetic": true,
+  "events": [
+    {
+      "eventId": "sample-json-001",
+      "occurredAt": "2026-12-26T09:00:00.000Z",
+      "eventType": "auth_login",
+      "action": "sso:Login",
+      "outcome": "success",
+      "actor": {
+        "identityId": "usr-alice",
+        "principal": "alice.chen@example.local",
+        "displayName": "Alice Chen",
+        "type": "user"
+      },
+      "sessionId": "sess-alice-02",
+      "network": { "ip": "10.10.1.12", "geo": "IN-KA" },
+      "authMethod": "mfa",
+      "permissionsSnapshot": ["role:engineer", "role:repo-write"]
+    },
+    {
+      "eventId": "sample-json-002",
+      "occurredAt": "2026-12-26T09:10:00.000Z",
+      "eventType": "resource_read",
+      "action": "repo:Pull",
+      "outcome": "success",
+      "actor": {
+        "identityId": "usr-alice",
+        "principal": "alice.chen@example.local",
+        "displayName": "Alice Chen",
+        "type": "user"
+      },
+      "sessionId": "sess-alice-02",
+      "resource": {
+        "resourceId": "res-docs-repo",
+        "name": "engineering-docs",
+        "type": "repo",
+        "sensitivity": "low"
+      },
+      "network": { "ip": "10.10.1.12", "geo": "IN-KA" }
+    }
+  ]
+}

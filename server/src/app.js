@@ -1,5 +1,7 @@
 import express from 'express';
 import healthRouter from './routes/health.js';
+import ingestRouter from './routes/ingest.js';
+import eventsRouter from './routes/events.js';
 import { loadEnv } from './config/env.js';
 
 export function createApp(configOverrides = {}) {
@@ -24,6 +26,8 @@ export function createApp(configOverrides = {}) {
   app.use(express.text({ limit: config.MAX_UPLOAD_BYTES, type: ['text/csv', 'text/plain'] }));
 
   app.use('/api/health', healthRouter);
+  app.use('/api/ingest', ingestRouter);
+  app.use('/api/events', eventsRouter);
 
   app.use((req, res) => {
     res.status(404).json({

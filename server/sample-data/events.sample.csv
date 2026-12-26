@@ -1,0 +1,4 @@
+eventId,occurredAt,eventType,action,outcome,actorIdentityId,actorPrincipal,sessionId,resourceId,resourceType,resourceSensitivity,sourceIp,geo,permission,changeType,isEscalation
+sample-csv-001,2026-12-26T08:00:00Z,auth_login,sso:Login,success,usr-eve,eve@example.local,sess-eve-01,,,,198.51.100.99,GB-LND,,,
+sample-csv-002,2026-12-26T08:04:00Z,permission_grant,iam:AttachRolePolicy,success,usr-bob,bob.patel@example.local,sess-bob-01,res-iam-prod-admin-policy,iam_policy,critical,10.10.2.20,IN-KA,role:prod-admin,role_attach,true
+sample-csv-003,2026-12-26T08:07:00Z,resource_read,db:SelectPayroll,success,usr-eve,eve@example.local,sess-eve-01,res-prod-payroll-db,database,critical,198.51.100.99,GB-LND,,,
