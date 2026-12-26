@@ -1,0 +1,13 @@
+{
+  "name": "accessgraph",
+  "private": true,
+  "version": "0.1.0",
+  "description": "AccessGraph — Access intelligence and forensics platform (synthetic data)",
+  "scripts": {
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "build:client": "npm --prefix client run build",
+    "test": "npm --prefix server test",
+    "seed": "npm --prefix server run seed"
+  }
+}
