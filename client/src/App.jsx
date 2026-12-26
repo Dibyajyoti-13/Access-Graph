@@ -1,4 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { apiFetch } from './api.js';
+import OverviewView from './components/OverviewView.jsx';
+import IngestionView from './components/IngestionView.jsx';
+import TimelineView from './components/TimelineView.jsx';
+import PermissionsView from './components/PermissionsView.jsx';
+import FindingsView from './components/FindingsView.jsx';
+import CasesView from './components/CasesView.jsx';
+import GraphView from './components/GraphView.jsx';
 
 const NAV_ITEMS = [
   { id: 'overview', label: 'Overview' },
@@ -14,22 +22,66 @@ export default function App() {
   const [activeTab, setActiveTab] = useState('overview');
   const [health, setHealth] = useState(null);
   const [error, setError] = useState(null);
+  const [identities, setIdentities] = useState([]);
+  const [sessions, setSessions] = useState([]);
+  const [timeline, setTimeline] = useState({ count: 0, events: [], summary: {} });
+  const [batches, setBatches] = useState([]);
+  const [permHistory, setPermHistory] = useState([]);
+  const [escalations, setEscalations] = useState([]);
+  const [findings, setFindings] = useState([]);
+  const [cases, setCases] = useState([]);
+  const [graph, setGraph] = useState({ nodes: [], edges: [] });
+
+  const loadAll = useCallback(async () => {
+    try {
+      const [h, idRes, sessRes, tlRes, batchRes, permRes, escRes, fRes, cRes, gRes] =
+        await Promise.all([
+          apiFetch('/api/health'),
+          apiFetch('/api/identities'),
+          apiFetch('/api/sessions'),
+          apiFetch('/api/timeline?limit=200'),
+          apiFetch('/api/ingest/batches'),
+          apiFetch('/api/permissions/history'),
+          apiFetch('/api/permissions/escalations'),
+          apiFetch('/api/findings'),
+          apiFetch('/api/cases'),
+          apiFetch('/api/graph')
+        ]);
+      setHealth(h);
+      setError(null);
+      setIdentities(idRes.identities ?? []);
+      setSessions(sessRes.sessions ?? []);
+      setTimeline(tlRes);
+      setBatches(batchRes.batches ?? []);
+      setPermHistory(permRes.changes ?? []);
+      setEscalations(escRes.escalations ?? []);
+      setFindings(fRes.findings ?? []);
+      setCases(cRes.cases ?? []);
+      setGraph(gRes);
+    } catch (err) {
+      setError(err.message);
+    }
+  }, []);
 
   useEffect(() => {
-    let cancelled = false;
-    fetch('/api/health')
-      .then(async (res) => {
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.status || 'API unavailable');
-        if (!cancelled) setHealth(data);
+    loadAll();
+  }, [loadAll]);
+
+  const handleOpenCaseFromFinding = async (finding) => {
+    await apiFetch('/api/cases', {
+      method: 'POST',
+      body: JSON.stringify({
+        title: `[${finding.ruleId}] ${finding.summary}`,
+        description: finding.rationale,
+        severity: finding.severity,
+        findingIds: [finding.findingId],
+        evidenceEventIds: finding.evidenceEventIds,
+        tags: [finding.ruleId]
       })
-      .catch((err) => {
-        if (!cancelled) setError(err.message);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+    });
+    await loadAll();
+    setActiveTab('cases');
+  };
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">
@@ -67,11 +119,7 @@ export default function App() {
                   : 'border-rose-500/40 bg-rose-500/10 text-rose-300'
               }`}
             >
-              {health?.status === 'ok'
-                ? `API & DB OK`
-                : error
-                  ? 'API unreachable'
-                  : 'Checking API...'}
+              {health?.status === 'ok' ? 'API & DB OK' : error ? 'API unreachable' : 'Checking...'}
             </span>
           </div>
         </div>
@@ -93,35 +141,39 @@ export default function App() {
         </nav>
       </header>
 
-      <main className="mx-auto max-w-7xl px-6 py-8">
-        <section className="rounded-xl border border-slate-800 bg-slate-900/50 p-6">
-          <h2 className="text-base font-semibold text-slate-100">
-            Platform Health &amp; Scaffold
-          </h2>
-          <p className="mt-1 text-sm text-slate-400">
-            Observed facts (append-only events) and inferred suspicion (detection findings)
-            will remain structurally and visually separated across the API and UI.
-          </p>
-
-          <div className="mt-5 grid gap-4 sm:grid-cols-3">
-            <div className="rounded-lg border border-slate-800 bg-slate-950/60 p-4">
-              <div className="text-xs uppercase tracking-wider text-slate-400">API Status</div>
-              <div className="mt-1 text-sm font-mono text-slate-100">
-                {health ? health.status : error ? `error: ${error}` : 'loading...'}
-              </div>
-            </div>
-            <div className="rounded-lg border border-slate-800 bg-slate-950/60 p-4">
-              <div className="text-xs uppercase tracking-wider text-slate-400">Database</div>
-              <div className="mt-1 text-sm font-mono text-slate-100">
-                {health?.db ? `${health.db.state} (${health.db.name})` : '—'}
-              </div>
-            </div>
-            <div className="rounded-lg border border-slate-800 bg-slate-950/60 p-4">
-              <div className="text-xs uppercase tracking-wider text-slate-400">Active View</div>
-              <div className="mt-1 text-sm font-mono text-cyan-300">{activeTab}</div>
-            </div>
+      <main className="mx-auto max-w-7xl px-6 py-6">
+        {error && (
+          <div className="mb-4 rounded-lg border border-rose-500/40 bg-rose-500/10 px-4 py-2 text-sm text-rose-200">
+            API error: {error}
           </div>
-        </section>
+        )}
+
+        {activeTab === 'overview' && (
+          <OverviewView
+            identities={identities}
+            sessions={sessions}
+            timeline={timeline}
+            findings={findings}
+            cases={cases}
+            onRefresh={loadAll}
+          />
+        )}
+        {activeTab === 'ingestion' && <IngestionView batches={batches} onRefresh={loadAll} />}
+        {activeTab === 'timeline' && (
+          <TimelineView timeline={timeline} identities={identities} />
+        )}
+        {activeTab === 'permissions' && (
+          <PermissionsView permHistory={permHistory} escalations={escalations} />
+        )}
+        {activeTab === 'findings' && (
+          <FindingsView
+            findings={findings}
+            onRefresh={loadAll}
+            onOpenCase={handleOpenCaseFromFinding}
+          />
+        )}
+        {activeTab === 'cases' && <CasesView cases={cases} onRefresh={loadAll} />}
+        {activeTab === 'graph' && <GraphView graph={graph} />}
       </main>
     </div>
   );
