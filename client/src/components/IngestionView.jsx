@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { apiFetch } from '../api.js';
 
-export default function IngestionView({ batches, onRefresh }) {
+export default function IngestionView({ batches, readOnlyDemo, onRefresh }) {
   const [format, setFormat] = useState('json');
   const [source, setSource] = useState('manual-upload');
   const [text, setText] = useState('');
@@ -73,7 +73,8 @@ export default function IngestionView({ batches, onRefresh }) {
         />
         <button
           type="submit"
-          className="rounded-lg bg-cyan-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-cyan-500"
+          disabled={readOnlyDemo}
+          className="rounded-lg bg-cyan-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-cyan-500 disabled:opacity-50"
         >
           Import Idempotently
         </button>

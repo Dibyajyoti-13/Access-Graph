@@ -1,6 +1,6 @@
 import { apiFetch } from '../api.js';
 
-export default function FindingsView({ findings, onRefresh, onOpenCase }) {
+export default function FindingsView({ findings, readOnlyDemo, onRefresh, onOpenCase }) {
   const updateStatus = async (findingId, status) => {
     await apiFetch(`/api/findings/${encodeURIComponent(findingId)}/status`, {
       method: 'PATCH',
@@ -21,11 +21,12 @@ export default function FindingsView({ findings, onRefresh, onOpenCase }) {
           </h2>
         </div>
         <button
+          disabled={readOnlyDemo}
           onClick={async () => {
             await apiFetch('/api/findings/run', { method: 'POST' });
             await onRefresh();
           }}
-          className="rounded-lg border border-amber-500/40 bg-amber-500/15 px-3 py-1 text-xs font-medium text-amber-200 hover:bg-amber-500/25"
+          className="rounded-lg border border-amber-500/40 bg-amber-500/15 px-3 py-1 text-xs font-medium text-amber-200 hover:bg-amber-500/25 disabled:opacity-50"
         >
           Re-run Rules
         </button>
@@ -69,8 +70,9 @@ export default function FindingsView({ findings, onRefresh, onOpenCase }) {
                 <div className="flex flex-col items-end gap-2">
                   <select
                     value={f.status}
+                    disabled={readOnlyDemo}
                     onChange={(e) => updateStatus(f.findingId, e.target.value)}
-                    className="rounded-md border border-slate-700 bg-slate-950 px-2 py-1 text-xs"
+                    className="rounded-md border border-slate-700 bg-slate-950 px-2 py-1 text-xs disabled:opacity-50"
                   >
                     <option value="open">open</option>
                     <option value="investigating">investigating</option>
@@ -78,8 +80,9 @@ export default function FindingsView({ findings, onRefresh, onOpenCase }) {
                     <option value="dismissed">dismissed</option>
                   </select>
                   <button
+                    disabled={readOnlyDemo}
                     onClick={() => onOpenCase(f)}
-                    className="rounded-md border border-cyan-500/40 bg-cyan-500/10 px-2.5 py-1 text-xs text-cyan-200 hover:bg-cyan-500/20"
+                    className="rounded-md border border-cyan-500/40 bg-cyan-500/10 px-2.5 py-1 text-xs text-cyan-200 hover:bg-cyan-500/20 disabled:opacity-50"
                   >
                     Open Case
                   </button>

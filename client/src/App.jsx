@@ -109,6 +109,11 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-3">
+            {health?.readOnlyDemo && (
+              <span className="rounded-full border border-sky-500/40 bg-sky-500/10 px-2.5 py-0.5 text-xs font-medium text-sky-300">
+                READ-ONLY DEMO
+              </span>
+            )}
             <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-2.5 py-0.5 text-xs font-medium text-amber-300">
               SYNTHETIC DATA
             </span>
@@ -142,6 +147,14 @@ export default function App() {
       </header>
 
       <main className="mx-auto max-w-7xl px-6 py-6">
+        {health?.readOnlyDemo && (
+          <div className="mb-4 rounded-lg border border-sky-500/40 bg-sky-500/10 px-4 py-2 text-sm text-sky-200">
+            Read-only demo mode is enabled on this public deployment. You can explore all seeded
+            synthetic data, timelines, permission history, findings, cases, and the graph, but
+            write operations (seeding, ingestion, running rules, creating/updating cases) are
+            disabled because this prototype has no authentication.
+          </div>
+        )}
         {error && (
           <div className="mb-4 rounded-lg border border-rose-500/40 bg-rose-500/10 px-4 py-2 text-sm text-rose-200">
             API error: {error}
@@ -155,10 +168,17 @@ export default function App() {
             timeline={timeline}
             findings={findings}
             cases={cases}
+            readOnlyDemo={Boolean(health?.readOnlyDemo)}
             onRefresh={loadAll}
           />
         )}
-        {activeTab === 'ingestion' && <IngestionView batches={batches} onRefresh={loadAll} />}
+        {activeTab === 'ingestion' && (
+          <IngestionView
+            batches={batches}
+            readOnlyDemo={Boolean(health?.readOnlyDemo)}
+            onRefresh={loadAll}
+          />
+        )}
         {activeTab === 'timeline' && (
           <TimelineView timeline={timeline} identities={identities} />
         )}
@@ -168,11 +188,18 @@ export default function App() {
         {activeTab === 'findings' && (
           <FindingsView
             findings={findings}
+            readOnlyDemo={Boolean(health?.readOnlyDemo)}
             onRefresh={loadAll}
             onOpenCase={handleOpenCaseFromFinding}
           />
         )}
-        {activeTab === 'cases' && <CasesView cases={cases} onRefresh={loadAll} />}
+        {activeTab === 'cases' && (
+          <CasesView
+            cases={cases}
+            readOnlyDemo={Boolean(health?.readOnlyDemo)}
+            onRefresh={loadAll}
+          />
+        )}
         {activeTab === 'graph' && <GraphView graph={graph} />}
       </main>
     </div>

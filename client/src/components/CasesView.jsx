@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { apiFetch } from '../api.js';
 
-export default function CasesView({ cases, onRefresh }) {
+export default function CasesView({ cases, readOnlyDemo, onRefresh }) {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [severity, setSeverity] = useState('high');
@@ -62,7 +62,8 @@ export default function CasesView({ cases, onRefresh }) {
         </select>
         <button
           type="submit"
-          className="rounded-md bg-cyan-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-cyan-500"
+          disabled={readOnlyDemo}
+          className="rounded-md bg-cyan-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-cyan-500 disabled:opacity-50"
         >
           Create Case
         </button>
@@ -86,8 +87,9 @@ export default function CasesView({ cases, onRefresh }) {
                 </div>
                 <select
                   value={c.status}
+                  disabled={readOnlyDemo}
                   onChange={(e) => updateStatus(c.caseId, e.target.value)}
-                  className="rounded-md border border-slate-700 bg-slate-950 px-2 py-1 text-xs"
+                  className="rounded-md border border-slate-700 bg-slate-950 px-2 py-1 text-xs disabled:opacity-50"
                 >
                   <option value="open">open</option>
                   <option value="in_progress">in_progress</option>
@@ -115,8 +117,9 @@ export default function CasesView({ cases, onRefresh }) {
                 />
                 <button
                   type="button"
+                  disabled={readOnlyDemo}
                   onClick={() => addNote(c.caseId)}
-                  className="rounded-md border border-slate-700 bg-slate-800 px-3 py-1 text-xs hover:bg-slate-700"
+                  className="rounded-md border border-slate-700 bg-slate-800 px-3 py-1 text-xs hover:bg-slate-700 disabled:opacity-50"
                 >
                   Add Note
                 </button>

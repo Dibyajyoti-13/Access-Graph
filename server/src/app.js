@@ -14,17 +14,37 @@ import { loadEnv } from './config/env.js';
 export function createApp(configOverrides = {}) {
   const config = loadEnv(configOverrides);
   const app = express();
+  const allowedOrigins = config.CLIENT_ORIGIN.split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
 
-  // Minimal CORS middleware for local client/server separation (no extra dependency)
+  app.locals.readOnlyDemo = config.READ_ONLY_DEMO;
+
+  // CORS middleware for separated client/server hosting
   app.use((req, res, next) => {
     const origin = req.headers.origin;
-    if (origin && origin === config.CLIENT_ORIGIN) {
+    if (origin && allowedOrigins.includes(origin)) {
       res.setHeader('Access-Control-Allow-Origin', origin);
       res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
       res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization');
     }
     if (req.method === 'OPTIONS') {
       return res.sendStatus(204);
+    }
+    next();
+  });
+
+  // Read-only demo mode guard for public deployments without auth
+  app.use('/api', (req, res, next) => {
+    if (
+      config.READ_ONLY_DEMO &&
+      ['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method.toUpperCase())
+    ) {
+      return res.status(403).json({
+        error:
+          'Read-only demo mode is enabled. Write operations are disabled on this public deployment.',
+        readOnlyDemo: true
+      });
     }
     next();
   });

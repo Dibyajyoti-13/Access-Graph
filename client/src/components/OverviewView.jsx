@@ -16,6 +16,7 @@ export default function OverviewView({
   timeline,
   findings,
   cases,
+  readOnlyDemo,
   onRefresh
 }) {
   const [busy, setBusy] = useState(false);
@@ -61,14 +62,14 @@ export default function OverviewView({
         </div>
         <div className="flex flex-wrap gap-2">
           <button
-            disabled={busy}
+            disabled={busy || readOnlyDemo}
             onClick={() => runAction('Seed', '/api/ingest/seed')}
             className="rounded-lg border border-cyan-500/40 bg-cyan-500/15 px-3 py-1.5 text-sm font-medium text-cyan-200 hover:bg-cyan-500/25 disabled:opacity-50"
           >
             Seed Synthetic Data
           </button>
           <button
-            disabled={busy}
+            disabled={busy || readOnlyDemo}
             onClick={() => runAction('Detection', '/api/findings/run')}
             className="rounded-lg border border-amber-500/40 bg-amber-500/15 px-3 py-1.5 text-sm font-medium text-amber-200 hover:bg-amber-500/25 disabled:opacity-50"
           >
