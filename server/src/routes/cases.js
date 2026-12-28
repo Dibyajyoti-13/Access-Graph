@@ -4,6 +4,27 @@ import { Case, Event, Finding } from '../models/index.js';
 
 const router = Router();
 
+const CASE_STATUS_VALUES = ['open', 'in_progress', 'closed'];
+
+const STATUS_FILTER_LITERALS = new Map([
+  ['open', 'open'],
+  ['in_progress', 'in_progress'],
+  ['closed', 'closed']
+]);
+
+const listCasesQuerySchema = z
+  .object({
+    status: z.enum(CASE_STATUS_VALUES).optional()
+  })
+  .strict();
+
+const caseIdParamSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(64)
+  .regex(/^[A-Za-z0-9_-]+$/, 'Invalid caseId format');
+
 const createCaseSchema = z.object({
   title: z.string().trim().min(3).max(160),
   description: z.string().trim().max(2000).default(''),
@@ -32,10 +53,19 @@ const addNoteSchema = z.object({
 
 router.get('/', async (req, res, next) => {
   try {
-    const filter = {};
-    if (req.query.status && ['open', 'in_progress', 'closed'].includes(req.query.status)) {
-      filter.status = req.query.status;
+    const parsed = listCasesQuerySchema.safeParse(req.query);
+    if (!parsed.success) {
+      return res.status(400).json({
+        error: 'Invalid query parameters',
+        details: parsed.error.issues.map((i) => ({ path: i.path.join('.'), message: i.message }))
+      });
     }
+
+    const safeStatus = parsed.data.status
+      ? STATUS_FILTER_LITERALS.get(parsed.data.status)
+      : undefined;
+    const filter = safeStatus ? { status: safeStatus } : {};
+
     const cases = await Case.find(filter).sort({ updatedAt: -1 }).lean();
     return res.json({ dataNotice: 'synthetic-only', count: cases.length, cases });
   } catch (err) {
@@ -69,7 +99,11 @@ router.post('/', async (req, res, next) => {
 
 router.get('/:caseId', async (req, res, next) => {
   try {
-    const doc = await Case.findOne({ caseId: req.params.caseId }).lean();
+    const idParsed = caseIdParamSchema.safeParse(req.params.caseId);
+    if (!idParsed.success) {
+      return res.status(400).json({ error: 'Invalid caseId parameter' });
+    }
+    const doc = await Case.findOne({ caseId: idParsed.data }).lean();
     if (!doc) return res.status(404).json({ error: 'Case not found' });
 
     const findings = doc.findingIds.length
@@ -92,6 +126,10 @@ router.get('/:caseId', async (req, res, next) => {
 
 router.patch('/:caseId', async (req, res, next) => {
   try {
+    const idParsed = caseIdParamSchema.safeParse(req.params.caseId);
+    if (!idParsed.success) {
+      return res.status(400).json({ error: 'Invalid caseId parameter' });
+    }
     const parsed = patchCaseSchema.safeParse(req.body);
     if (!parsed.success) {
       return res.status(400).json({
@@ -101,7 +139,7 @@ router.patch('/:caseId', async (req, res, next) => {
     }
 
     const updated = await Case.findOneAndUpdate(
-      { caseId: req.params.caseId },
+      { caseId: idParsed.data },
       { $set: parsed.data },
       { new: true }
     ).lean();
@@ -114,6 +152,10 @@ router.patch('/:caseId', async (req, res, next) => {
 
 router.post('/:caseId/notes', async (req, res, next) => {
   try {
+    const idParsed = caseIdParamSchema.safeParse(req.params.caseId);
+    if (!idParsed.success) {
+      return res.status(400).json({ error: 'Invalid caseId parameter' });
+    }
     const parsed = addNoteSchema.safeParse(req.body);
     if (!parsed.success) {
       return res.status(400).json({
@@ -123,7 +165,7 @@ router.post('/:caseId/notes', async (req, res, next) => {
     }
 
     const updated = await Case.findOneAndUpdate(
-      { caseId: req.params.caseId },
+      { caseId: idParsed.data },
       {
         $push: {
           notes: {
